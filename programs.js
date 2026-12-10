@@ -39,7 +39,7 @@ window.PROGRAMS = [
     "shots": [
       "assets/shots/logmapping-1.png"
     ],
-    "version": "Beta-Ver.0.2.8",
+    "version": "Beta-Ver.0.2.9",
     "status": "테스트 중",
     "platforms": [
       {
@@ -50,7 +50,7 @@ window.PROGRAMS = [
     "tech": "C#",
     "requirements": "Windows 10/11 x64 · WebView2 런타임 · 관리자 권한은 Mac 드라이브 스캔 때만",
     "repo": "LogMapping",
-    "download": "https://github.com/unknown8563/LogMapping/releases/download/Beta-Ver.0.2.8/LogMapping.exe",
+    "download": "https://github.com/unknown8563/LogMapping/releases/download/Beta-Ver.0.2.9/LogMapping.exe",
     "intro": "드라이브의 파일 목록을 저장해, 드라이브를 분리한 뒤에도 파일명·경로·확장자로 검색하는 데스크톱 앱입니다.",
     "features": [
       "파일 목록 검색, 색상 태그와 드라이브 정보 관리를 지원합니다.",
