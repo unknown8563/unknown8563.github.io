@@ -71,7 +71,7 @@ window.closeDetail=function(){
 document.addEventListener("keydown",function(e){if(e.key==="Escape")window.closeDetail();});
 
 /* ---------- GitHub-backed data (releases = 업데이트 내역, issues = 의뢰) ---------- */
-var GH_OWNER="VULCAN-HUB", SITE_REPO="VULCAN-HUB/VULCAN-HUB.github.io";
+var GH_OWNER="unknown8563", SITE_REPO="unknown8563/unknown8563.github.io";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
