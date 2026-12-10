@@ -1,109 +1,38 @@
 <!doctype html>
-<html lang="ko" data-theme="dark">
+<html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Unknown Company — Unknown의 프로그램</title>
-  <meta name="description" content="Unknown의 데스크톱 프로그램 — ONE LINK, LogMapping, RawBaker, PickOne, BackupSafe, SnapStamp. 기능·실행 환경·테스트 상태와 다운로드 안내.">
-  <meta property="og:title" content="Unknown Company — Unknown의 프로그램">
-  <meta property="og:description" content="사진·드라이브·파일 작업을 위한 데스크톱 프로그램. 기능·실행 환경·테스트 상태를 확인하고 다운로드하세요.">
+  <title>Unknown Company</title>
+  <meta name="description" content="Unknown Company의 데스크톱 프로그램 — ONE LINK, LogMapping, RawBaker, PickOne, BackupSafe, SnapStamp.">
+  <meta property="og:title" content="Unknown Company">
+  <meta property="og:description" content="Unknown Company의 데스크톱 프로그램.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://unknown8563.github.io/">
   <meta property="og:image" content="https://unknown8563.github.io/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme:dark)">
-  <meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme:light)">
-  <link rel="preload" href="assets/fonts/Pretendard-subset.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/SpaceGrotesk-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261003b">
-  <link rel="icon" href="favicon.svg">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script>try{var t=localStorage.getItem("vh-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="/style.css?v=20261211">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
-<body>
-  <header class="site-header">
-    <div class="wrap hbar">
-      <a class="brand" href="#top">
-        <span class="brand-mark">◆</span>
-        <span class="brand-word">Unknown Company</span>
-      </a>
-      <nav class="hnav">
-        <a class="hnav-anchor" href="#catalog">프로그램</a>
-        <a class="hnav-anchor" href="#requests">의뢰</a>
-        <a id="lnk-yt" href="#" target="_blank" rel="noopener">YouTube</a>
-        <a id="lnk-gh" href="#" target="_blank" rel="noopener">GitHub</a>
-        <button class="theme-btn" onclick="toggleTheme()" aria-label="테마 전환">◑</button>
-      </nav>
-    </div>
-  </header>
-
-  <main id="top">
-    <section class="hero">
-      <div class="wrap hero-in">
-        <p class="eyebrow">Desktop tools by Unknown</p>
-        <h1 class="hero-title">필요한 도구를,<br>내 작업에 맞게.</h1>
-        <p class="hero-sub">사진·드라이브·파일 작업을 위한 가벼운 데스크톱 프로그램.
-          기능과 실행 환경을 살펴보고, 필요한 도구를 다운로드하세요.</p>
-        <div class="hero-cta">
-          <a class="btn btn-accent" href="#catalog">프로그램 보기 ↓</a>
-          <a class="btn btn-ghost" id="hero-yt" href="#" target="_blank" rel="noopener">YouTube 채널</a>
+<body data-page="home">
+  <div class="wrap">
+    <header class="top" id="top"></header>
+    <main>
+      <section class="hero">
+        <h1>Unknown<br>Company.</h1>
+        <div class="stats">
+          <div><b id="st-count">—</b><span>공개된 프로그램</span></div>
+          <div><b id="st-dl">—</b><span>전체 다운로드</span></div>
         </div>
-      </div>
-    </section>
-
-    <section class="marquee-band" aria-label="제작한 프로그램">
-      <div class="marquee"><div class="marquee-track" id="marquee-track"></div></div>
-    </section>
-
-    <section class="catalog" id="catalog">
-      <div class="wrap">
-        <h2 class="sec-title">프로그램</h2>
-        <div class="grid" id="program-grid"></div>
-      </div>
-    </section>
-
-    <section class="requests" id="requests">
-      <div class="wrap">
-        <div class="req-head">
-          <div>
-            <h2 class="sec-title">프로그램 의뢰</h2>
-            <p class="req-sub">“이런 프로그램이 있으면 좋겠어요”를 남겨주세요. 다른 분들의 의뢰에 👍를 눌러 힘을 실어줄 수도 있어요.
-              <span class="req-note">의뢰 작성에는 무료 GitHub 계정이 필요합니다. 보기·추천은 누구나 가능해요.</span></p>
-          </div>
-          <a class="btn btn-accent" id="req-new" href="#" target="_blank" rel="noopener">의뢰 남기기 ↗</a>
-        </div>
-        <div class="req-list" id="req-list"><p class="req-empty">불러오는 중…</p></div>
-      </div>
-    </section>
-
-    <section class="about" id="about">
-      <div class="wrap about-in">
-        <h2 class="sec-title">만든 사람</h2>
-        <p class="about-lead"><strong>Unknown</strong> — 혼자 쓰기 불편했던 작업을
-          직접 프로그램으로 만들어 무료로 공개합니다. 제작 과정과 사용법은 유튜브에 올립니다.</p>
-        <a class="btn btn-accent" id="about-yt" href="#" target="_blank" rel="noopener">YouTube @unknown8563</a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap fbar">
-      <span>© 2026 Unknown</span>
-      <nav class="fnav">
-        <a id="f-yt" href="#" target="_blank" rel="noopener">YouTube</a>
-        <a id="f-gh" href="#" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-    </div>
-  </footer>
-
-  <div class="modal" id="detail-modal" hidden>
-    <div class="modal-backdrop" onclick="closeDetail()"></div>
-    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="md-name">
-      <button class="modal-x" onclick="closeDetail()" aria-label="닫기">✕</button>
-      <div id="md-body"></div>
-    </div>
+      </section>
+      <h2 class="sr">도구</h2>
+      <nav class="list" id="tools" aria-label="도구 목록"></nav>
+    </main>
+    <footer class="foot mono" id="foot"></footer>
   </div>
-
-  <script src="programs.js?v=20261210c"></script>
-  <script src="main.js?v=20261210c"></script>
+  <script src="/programs.js?v=20261211"></script>
+  <script src="/main.js?v=20261211"></script>
 </body>
 </html>

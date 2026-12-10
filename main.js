@@ -1,220 +1,185 @@
-(function themeInit(){
-  var KEY="vh-theme";
-  var saved=localStorage.getItem(KEY);
-  if(saved){document.documentElement.setAttribute("data-theme",saved);}
-  window.toggleTheme=function(){
-    var cur=document.documentElement.getAttribute("data-theme")
-      || (matchMedia("(prefers-color-scheme:light)").matches?"light":"dark");
-    var next=cur==="dark"?"light":"dark";
-    document.documentElement.setAttribute("data-theme",next);
-    localStorage.setItem(KEY,next);
-  };
-})();
+/* Unknown Company site: header, theme, home list, program page, request page.
+   Data: programs.js (static) + GitHub Releases/Issues API (downloads, dates, notes). */
+var GH = "unknown8563", SITE_REPO = GH + "/unknown8563.github.io", THEME_KEY = "vh-theme";
 
-function setHref(id, url){var e=document.getElementById(id); if(e) e.href=url;}
-
-function statusClass(s){return s==="정식"?"good":(s==="베타"||s==="테스트 중")?"warn":"hold";}
-
-function renderCatalog(){
-  var grid=document.getElementById("program-grid");
-  if(!grid) return;
-  grid.innerHTML = window.PROGRAMS.map(function(p){
-    return ''
-    +'<article class="card" data-id="'+p.id+'">'
-    +'  <div class="card-top">'
-    +'    <img class="card-icon" src="'+p.icon+'" alt="" onerror="this.style.visibility=\'hidden\'">'
-    +'    <span class="badge '+statusClass(p.status)+'">'+p.status+'</span>'
-    +'  </div>'
-    +'  <h3 class="card-name">'+p.name+'</h3>'
-    +'  <p class="card-tag">'+p.tagline+'</p>'
-    +'  <p class="card-desc">'+p.description+'</p>'
-    +'  <div class="card-meta"><span class="mono">'+p.version+'</span>'
-    +'    <span class="mono">'+p.platforms.map(function(x){return x.os;}).join(" · ")+'</span></div>'
-    +'  <div class="card-actions">'
-    +'    <a class="btn btn-accent btn-sm" data-dl="'+p.repo+'" '+dlAttrs(p)+'>'+esc(p.downloadLabel||'다운로드 ↓')+'</a>'
-    +'    <button class="btn btn-ghost btn-sm" onclick="openDetail(\''+p.id+'\')">자세히</button>'
-    +'  </div>'
-    +'</article>';
-  }).join("");
-}
-
-window.openDetail=function(id){
-  var p=window.PROGRAMS.find(function(x){return x.id===id;}); if(!p) return;
-  document.getElementById("md-body").innerHTML=''
-    +'<h3 id="md-name" class="md-name">'+p.name+' <span class="badge '+statusClass(p.status)+'">'+p.status+'</span></h3>'
-    +'<p class="md-tag">'+p.tagline+'</p>'
-    +((p.shots&&p.shots.length)?'<img class="md-shot" src="'+p.shots[0]+'" alt="'+p.name+' 실행 화면" onerror="this.remove()">':'')
-    +'<p class="md-desc">'+esc(p.intro||p.description)+'</p>'
-    +'<h4>기능</h4><ul>'+p.features.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'
-    +'<h4>요구사항과 상태</h4>'
-    +'<dl class="md-spec">'
-    +'<dt>버전</dt><dd class="mono">'+p.version+'</dd>'
-    +'<dt>플랫폼</dt><dd>'+p.platforms.map(function(x){return x.os+(x.note?" ("+x.note+")":"");}).join(", ")+'</dd>'
-    +'<dt>요구사항</dt><dd>'+p.requirements+'</dd>'
-    +'<dt>배포 형태</dt><dd>'+esc(p.distribution)+'</dd>'
-    +'</dl>'
-    +'<p class="md-desc">'+esc(p.validation)+'</p>'
-    +'<div class="md-actions">'
-    +'<a class="btn btn-accent" data-dl="'+p.repo+'" '+dlAttrs(p)+'>'+esc(p.downloadLabel||'다운로드 ↓')+'</a>'
-    +(p.sourceDownload?'<a class="btn btn-ghost" href="'+esc(p.sourceDownload)+'">Mac 빌드용 / 소스 ZIP</a>':'')
-    +(p.guide?'<a class="btn btn-ghost" href="'+esc(p.guide)+'" target="_blank" rel="noopener">사용 안내</a>':'')
-    +'<a class="btn btn-ghost" href="'+window.LINKS.issuesUrl(p.repo)+'" target="_blank" rel="noopener">오류 신고</a>'
-    +'</div>'
-    +'<div class="md-updates"><h4 class="md-uh">업데이트 내역</h4><div id="md-rel" class="md-rel"><p class="rel-empty">불러오는 중…</p></div></div>';
-  var m=document.getElementById("detail-modal"); m.hidden=false; document.body.style.overflow="hidden";
-  var relBox=document.getElementById("md-rel"); if(relBox) loadReleases(p.repo, relBox);
-  patchDownloads(document.getElementById("detail-modal"));  // 모달 다운로드 링크도 실제 파일로 교체
+var SVG = {
+  mark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18v5H3zM3 14h11v5H3z"/></svg>',
+  moon: '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  sun: '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>',
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg>'
 };
-window.closeDetail=function(){
-  document.getElementById("detail-modal").hidden=true; document.body.style.overflow="";
-};
-document.addEventListener("keydown",function(e){if(e.key==="Escape")window.closeDetail();});
 
-/* ---------- GitHub-backed data (releases = 업데이트 내역, issues = 의뢰) ---------- */
-var GH_OWNER="unknown8563", SITE_REPO="unknown8563/unknown8563.github.io";
-
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function fmtDate(iso){var d=new Date(iso);return isNaN(d)?"":d.getFullYear()+"."
-  +("0"+(d.getMonth()+1)).slice(-2)+"."+("0"+d.getDate()).slice(-2);}
-
-// GET api.github.com/<path> with localStorage cache (ttl minutes). Returns data, or null on failure.
-function ghGet(path, ttlMin){
-  var key="gh:"+path, now=Date.now();
-  try{var c=JSON.parse(localStorage.getItem(key)||"null"); if(c && now-c.t < ttlMin*60000) return Promise.resolve(c.d);}catch(e){}
-  return fetch("https://api.github.com/"+path,{headers:{"Accept":"application/vnd.github+json"}})
-    .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
-    .then(function(d){ try{localStorage.setItem(key,JSON.stringify({t:now,d:d}));}catch(e){} return d; })
-    .catch(function(){ try{var c=JSON.parse(localStorage.getItem(key)||"null"); if(c) return c.d;}catch(e){} return null; });
-}
-
-function loadReleases(repo, box){
-  ghGet("repos/"+GH_OWNER+"/"+repo+"/releases?per_page=10", 15).then(function(rels){
-    if(rels===null){ box.innerHTML='<a href="'+window.LINKS.releaseUrl(repo)+'" target="_blank" rel="noopener">GitHub Releases에서 보기 ↗</a>'; return; }
-    rels=rels||[];
-    if(!rels.length){ box.innerHTML='<p class="rel-empty">아직 릴리스가 없어요.</p>'; return; }
-    box.innerHTML=rels.map(function(r){
-      var raw=(r.body||"").trim().replace(/\*\*/g,"").replace(/^#{1,6}\s+/gm,"").replace(/\r/g,"");
-      var body=esc(raw);
-      if(body.length>700) body=body.slice(0,700)+"…";
-      return '<div class="rel"><div class="rel-h"><span class="rel-tag">'+esc(r.tag_name||r.name||"")+'</span>'
-        +(r.prerelease?'<span class="rel-pre">pre-release</span>':'')
-        +'<span class="rel-date">'+fmtDate(r.published_at)+'</span></div>'
-        +(body?'<pre class="rel-body">'+body+'</pre>':'')+'</div>';
-    }).join("");
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
+function fmtDate(iso) {
+  var d = new Date(iso);
+  return isNaN(d) ? "" : d.getFullYear() + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + ("0" + d.getDate()).slice(-2);
+}
+function num(n) { return n == null ? "—" : n.toLocaleString("ko-KR"); }
+function osShort(p) {
+  var seen = {};
+  return p.platforms.map(function (x) { return x.os.split(" ")[0]; })
+    .filter(function (o) { return seen[o] ? false : (seen[o] = true); }).join(" · ");
+}
+function downloadUrl(p) { return p.download || "https://github.com/" + GH + "/" + p.repo + "/releases"; }
 
-/* 다운로드 링크 해결 — /releases/latest 는 pre-release를 못 잡으므로(→ 목록으로 302),
-   Releases API로 pre-release 포함 최신 릴리스의 실제 파일 URL을 찾아 링크를 교체한다.
-   loadReleases 와 같은 API 경로를 써서 캐시를 공유한다(추가 요청 없음). */
-// 초기 href: programs.js에 직링크(download)가 있으면 API 없이도 바로 받는다. 없으면 Releases 목록.
-// 명시한 직링크는 고정한다. 소스 ZIP이나 오래된 API 캐시로 바꾸지 않는다.
-function dlAttrs(p){
-  return p.download ? 'href="'+esc(p.download)+'"' : 'href="'+window.LINKS.releaseUrl(p.repo)+'" target="_blank" rel="noopener"';
+/* ---------- theme ---------- */
+function toggleTheme() {
+  var root = document.documentElement;
+  var cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  var next = cur === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
 }
-function bestDownload(rel){
-  if(!rel) return null;
-  var a=rel.assets||[];
-  var pick=a.filter(function(x){return /\.zip$/i.test(x.name);})[0]      // 배포 기본형(zip) 우선
-        || a.filter(function(x){return /\.(exe|dmg|app\.zip)$/i.test(x.name);})[0]
-        || a.filter(function(x){return !/\.sha256$/i.test(x.name);})[0]; // 그 외 실제 산출물
-  return pick ? pick.browser_download_url : (rel.html_url||null);
+
+/* ---------- header / footer ---------- */
+function renderChrome(page) {
+  var brand = page === "home"
+    ? '<a class="mark" href="/" aria-label="Unknown Company 홈">' + SVG.mark + '</a>'
+    : '<a class="logo" href="/" aria-label="Unknown Company 홈">' + SVG.mark + '<span>UNKNOWN COMPANY</span></a>';
+  var cur = function (p) { return page === p ? ' aria-current="page"' : ""; };
+  document.getElementById("top").innerHTML = brand
+    + '<nav class="nav" aria-label="주 메뉴">'
+    + '<a href="/#tools"' + cur("home") + '>도구</a>'
+    + '<a href="/request/"' + cur("request") + '>의뢰</a>'
+    + '<a href="' + window.LINKS.youtube + '" target="_blank" rel="noopener">YouTube</a>'
+    + '<button class="theme" type="button" aria-label="다크·라이트 모드 전환">' + SVG.moon + SVG.sun + '</button>'
+    + '</nav>';
+  document.querySelector(".theme").addEventListener("click", toggleTheme);
+  var foot = document.getElementById("foot");
+  if (foot) foot.innerHTML = '<span>© UNKNOWN COMPANY</span>';
 }
-function patchDownloads(root){
-  var links=(root||document).querySelectorAll("a[data-dl]");
-  if(!links.length) return;
-  [].forEach.call(links, function(a){
-    var repo=a.getAttribute("data-dl");
-    var program=window.PROGRAMS.find(function(p){return p.repo===repo;});
-    if(program && program.download){a.href=program.download;a.removeAttribute("target");return;}
-    ghGet("repos/"+GH_OWNER+"/"+repo+"/releases?per_page=10", 15).then(function(rels){
-      if(!rels||!rels.length) return;                 // 폴백(/releases) 유지
-      var rel=rels.filter(function(r){return !r.draft;})[0]||rels[0]; // API는 최신순
-      var url=bestDownload(rel);
-      if(url){ a.href=url; a.removeAttribute("target"); } // 자산 직링크는 같은 탭 다운로드가 자연스러움
+
+/* ---------- GitHub data (cached in localStorage) ---------- */
+function ghGet(path, ttlMin) {
+  var key = "gh:" + path, now = Date.now(), cached = null;
+  try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+  if (cached && now - cached.t < ttlMin * 60000) return Promise.resolve(cached.d);
+  return fetch("https://api.github.com/" + path, { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+    .then(function (d) { try { localStorage.setItem(key, JSON.stringify({ t: now, d: d })); } catch (e) {} return d; })
+    .catch(function () { return cached ? cached.d : null; });   // stale cache beats nothing
+}
+function releases(repo) {
+  return ghGet("repos/" + GH + "/" + repo + "/releases?per_page=100", 15).then(function (rels) {
+    return (rels || []).filter(function (r) { return !r.draft; });
+  });
+}
+function summarize(rels) {
+  var total = 0;
+  rels.forEach(function (r) {
+    (r.assets || []).forEach(function (a) { if (!/\.sha256$/i.test(a.name)) total += a.download_count || 0; });
+  });
+  return { downloads: rels.length ? total : null, date: rels.length ? rels[0].published_at : null };
+}
+
+/* ---------- home ---------- */
+function rowHtml(p, s, isNew) {
+  var meta = esc(p.version) + " · " + esc(osShort(p)) + " · " + num(s.downloads) + " 다운로드";
+  return '<a class="row' + (isNew ? " new" : "") + '" href="/' + p.id + '/">'
+    + '<img src="/' + p.icon + '" alt="" width="44" height="44">'
+    + '<span class="name">' + esc(p.name) + '</span>'
+    + '<span class="desc">' + esc(p.tagline) + '</span>'
+    + '<span class="ver mono">' + esc(p.version) + '</span>'
+    + '<span class="os mono">' + esc(osShort(p)).toUpperCase() + '</span>'
+    + '<span class="dl mono"><b>' + num(s.downloads) + '</b> 다운로드</span>'
+    + '<span class="meta mono">' + meta + '</span>'
+    + '<span class="go" aria-hidden="true">→</span></a>';
+}
+function renderHome() {
+  var list = document.getElementById("tools"), P = window.PROGRAMS;
+  document.getElementById("st-count").textContent = ("0" + P.length).slice(-2);
+  var draw = function (stats) {
+    var order = P.map(function (p, i) { return { p: p, s: stats[i] || {}, i: i }; });
+    order.sort(function (a, b) {                           // newest release first; programs.js order as fallback
+      var da = a.s.date || "", db = b.s.date || "";
+      return da === db ? a.i - b.i : (da < db ? 1 : -1);
     });
+    var newest = order[0] && order[0].s.date ? order[0].p.id : null;
+    list.innerHTML = order.map(function (o) { return rowHtml(o.p, o.s, o.p.id === newest); }).join("");
+  };
+  draw([]);
+  Promise.all(P.map(function (p) { return releases(p.repo).then(summarize); })).then(function (stats) {
+    draw(stats);
+    var known = stats.filter(function (s) { return s.downloads != null; });
+    if (known.length) document.getElementById("st-dl").textContent =
+      num(known.reduce(function (t, s) { return t + s.downloads; }, 0));
   });
 }
 
-function renderRequests(){
-  var list=document.getElementById("req-list"); if(!list) return;
-  setHref("req-new","https://github.com/"+SITE_REPO+"/issues/new?template=request.yml");
-  ghGet("repos/"+SITE_REPO+"/issues?labels=request&state=all&per_page=30", 5).then(function(items){
-    if(items===null){ list.innerHTML='<p class="req-empty">지금 목록을 불러오지 못했어요. '
-      +'<a href="https://github.com/'+SITE_REPO+'/issues?q=label%3Arequest" target="_blank" rel="noopener">GitHub에서 보기 ↗</a></p>'; return; }
-    items=(items||[]).filter(function(i){return !i.pull_request;});
-    if(!items.length){ list.innerHTML='<p class="req-empty">아직 의뢰가 없어요. 첫 의뢰를 남겨보세요! 🙌</p>'; return; }
-    items.sort(function(a,b){return ((b.reactions&&b.reactions["+1"])||0)-((a.reactions&&a.reactions["+1"])||0);});
-    list.innerHTML=items.map(function(i){
-      var up=(i.reactions&&i.reactions["+1"])||0, done=i.state==="closed";
-      var body=esc((i.body||"").replace(/\r?\n/g," ").trim());
-      if(body.length>150) body=body.slice(0,150)+"…";
-      return '<a class="req-card'+(done?" done":"")+'" href="'+esc(i.html_url)+'" target="_blank" rel="noopener" title="GitHub에서 열기 · 👍로 추천">'
-        +'<div class="req-up"><span class="req-up-i">▲</span><b>'+up+'</b></div>'
-        +'<div class="req-main"><div class="req-title">'+esc(i.title)
-        +(done?' <span class="req-badge">완료</span>':'')+'</div>'
-        +(body?'<div class="req-body">'+body+'</div>':'')+'</div></a>';
+/* ---------- program page ---------- */
+function renderProgram(id) {
+  var p = window.PROGRAMS.find(function (x) { return x.id === id; });
+  var app = document.getElementById("app");
+  if (!p) { location.replace("/404.html"); return; }
+  var shot = p.shots && p.shots.length
+    ? '<figure class="shot"><img src="/' + esc(p.shots[0]) + '" alt="' + esc(p.name) + ' 실행 화면" width="1600" height="1000"></figure>' : "";
+  var links = []
+    .concat(p.guide ? ['<a href="' + esc(p.guide) + '" target="_blank" rel="noopener">사용 안내 ↗</a>'] : [])
+    .concat(p.sourceDownload ? ['<a href="' + esc(p.sourceDownload) + '">Mac 빌드용 소스 ZIP</a>'] : [])
+    .concat(['<a href="' + window.LINKS.issuesUrl(p.repo) + '" target="_blank" rel="noopener">오류 신고 ↗</a>',
+             '<a href="https://github.com/' + GH + '/' + esc(p.repo) + '" target="_blank" rel="noopener">GitHub ↗</a>']);
+  app.innerHTML = ''
+    + '<section class="d-head">'
+    + '  <div><div class="d-title"><img src="/' + esc(p.icon) + '" alt="" width="72" height="72"><h1>' + esc(p.name) + '</h1></div>'
+    + '  <p class="d-tag">' + esc(p.tagline) + '</p></div>'
+    + '  <div class="d-side"><div class="d-meta mono"><span><b>' + esc(p.version) + '</b></span><span>' + esc(osShort(p)).toUpperCase()
+    + '</span><span><b id="d-dl">—</b> 다운로드</span><span id="d-date"></span></div>'
+    + '  <a class="btn" href="' + esc(downloadUrl(p)) + '">' + SVG.down + esc((p.downloadLabel || "다운로드").replace(/\s*↓$/, "")) + '</a></div>'
+    + '</section>'
+    + shot
+    + '<section class="d-sec"><h2>소개</h2><div class="d-body"><p>' + esc(p.intro || p.description) + '</p></div></section>'
+    + '<section class="d-sec"><h2>기능</h2><ul class="d-body feat">'
+    + p.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join("") + '</ul></section>'
+    + '<section class="d-sec"><h2>필요 사항</h2><div class="d-body"><dl class="spec">'
+    + '<dt>운영체제</dt><dd>' + p.platforms.map(function (x) { return esc(x.os); }).join(", ") + '</dd>'
+    + '<dt>요구 사항</dt><dd>' + esc(p.requirements) + '</dd>'
+    + '<dt>배포 형태</dt><dd>' + esc(p.distribution) + '</dd></dl>'
+    + '<p class="note">' + esc(p.validation) + '<br>서명되지 않은 프로그램이라 Windows SmartScreen 경고가 뜰 수 있습니다. 경고 창에서 "추가 정보"를 누른 뒤 "실행"을 누르면 됩니다.</p></div></section>'
+    + '<section class="d-sec"><h2>업데이트</h2><div class="d-body"><div id="d-rel"><p class="empty">불러오는 중</p></div>'
+    + '<a class="more" href="' + window.LINKS.releaseUrl(p.repo) + '" target="_blank" rel="noopener">전체 기록 보기 ↗</a></div></section>'
+    + '<section class="d-sec"><h2>링크</h2><div class="d-body links">' + links.join("") + '</div></section>';
+
+  releases(p.repo).then(function (rels) {
+    var s = summarize(rels);
+    document.getElementById("d-dl").textContent = num(s.downloads);
+    if (s.date) document.getElementById("d-date").textContent = fmtDate(s.date);
+    var box = document.getElementById("d-rel");
+    box.innerHTML = rels.length ? rels.slice(0, 3).map(function (r) {
+      var body = (r.body || "").replace(/\r/g, "").replace(/\*\*|`/g, "").replace(/^#{1,6}\s+/gm, "").trim();
+      return '<div class="rel"><div class="rel-h"><b>' + esc(r.tag_name || r.name) + '</b><span class="mono">'
+        + fmtDate(r.published_at) + '</span></div>' + (body ? '<p>' + esc(body) + '</p>' : "") + '</div>';
+    }).join("") : '<p class="empty">기록을 불러오지 못했습니다.</p>';
+  });
+}
+
+/* ---------- request page ---------- */
+function renderRequests() {
+  var box = document.getElementById("reqs");
+  document.getElementById("req-new").href = "https://github.com/" + SITE_REPO + "/issues/new?template=request.yml";
+  var all = "https://github.com/" + SITE_REPO + "/issues?q=label%3Arequest";
+  ghGet("repos/" + SITE_REPO + "/issues?labels=request&state=all&per_page=50", 5).then(function (items) {
+    if (items === null) { box.innerHTML = '<p class="empty"><a class="more" href="' + all + '" target="_blank" rel="noopener">GitHub에서 보기 ↗</a></p>'; return; }
+    items = items.filter(function (i) { return !i.pull_request; });
+    if (!items.length) { box.innerHTML = '<p class="empty" style="padding:24px 0">첫 의뢰를 남겨 주세요.</p>'; return; }
+    items.sort(function (a, b) { return ((b.reactions || {})["+1"] || 0) - ((a.reactions || {})["+1"] || 0); });
+    box.innerHTML = items.map(function (i) {
+      var done = i.state === "closed";
+      return '<a class="req' + (done ? " done" : "") + '" href="' + esc(i.html_url) + '" target="_blank" rel="noopener">'
+        + '<span class="up mono">▲ ' + (((i.reactions || {})["+1"]) || 0) + '</span>'
+        + '<span class="t">' + esc(i.title) + '</span>'
+        + '<span class="s mono">' + (done ? "완료" : fmtDate(i.created_at)) + '</span></a>';
     }).join("");
   });
 }
 
-function renderMarquee(){
-  var track=document.getElementById("marquee-track");
-  if(!track||!window.PROGRAMS||!window.PROGRAMS.length) return;
-  var chip=function(p){
-    return '<div class="mq-chip"><img src="'+p.icon+'" alt="" onerror="this.style.visibility=\'hidden\'"><span>'+p.name+'</span></div>';
-  };
-  var setHTML='<div class="mq-set">'+window.PROGRAMS.map(chip).join("")+'</div>';
-  // 오너 지시(2026-07-28): 동작 줄이기 설정과 무관하게 **모든 PC에서 흐르게** 한다.
-  // (CSS 쪽에서도 reduced-motion일 때 마퀴 애니메이션만 !important로 되살린다)
-  function layout(){
-    track.innerHTML=setHTML;                                 // one set to measure
-    var setW=track.firstElementChild.getBoundingClientRect().width;
-    if(!setW){ requestAnimationFrame(layout); return; }      // not laid out yet -> retry next frame
-    var need=Math.max(2, Math.ceil((window.innerWidth*2)/setW)+1); // fill >=2x viewport for seamless loop
-    var html=""; for(var i=0;i<need;i++) html+=setHTML;
-    track.innerHTML=html;
-    track.style.setProperty("--mq-shift", setW+"px");        // shift by one set => seamless
-    track.style.setProperty("--mq-dur", Math.max(16,(setW/50)).toFixed(1)+"s"); // ~50px/s
-  }
-  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(layout);} else {layout();}
-  var t; window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(layout,250);},{passive:true});
-}
-
-document.addEventListener("DOMContentLoaded", function(){
-  setHref("lnk-yt", window.LINKS.youtube);
-  setHref("lnk-gh", window.LINKS.github);
-  setHref("hero-yt", window.LINKS.youtube);
-  setHref("about-yt", window.LINKS.youtube);
-  setHref("f-yt", window.LINKS.youtube);
-  setHref("f-gh", window.LINKS.github);
-  renderCatalog();
-  patchDownloads();          // 카드 다운로드 링크를 실제 파일 URL로 교체(pre-release 포함)
-  renderMarquee();
-  renderRequests();
-  initReveal();
+document.addEventListener("DOMContentLoaded", function () {
+  var page = document.body.getAttribute("data-page");
+  renderChrome(page);
+  if (page === "home") renderHome();
+  else if (page === "program") renderProgram(document.body.getAttribute("data-program"));
+  else if (page === "request") renderRequests();
 });
-
-function initReveal(){
-  if(matchMedia("(prefers-reduced-motion:reduce)").matches) return; // leave visible, no animation
-  var els=[].slice.call(document.querySelectorAll(".card,.about-in,.hero-in"));
-  els.forEach(function(el){el.classList.add("reveal");});
-  function show(el){el.classList.add("in");}
-  function showInView(){
-    els.forEach(function(el){
-      if(el.classList.contains("in")) return;
-      if(el.getBoundingClientRect().top < window.innerHeight*0.95) show(el);
-    });
-  }
-  showInView(); // reveal above-the-fold immediately (doesn't rely on IO timing)
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(en){ if(en.isIntersecting){show(en.target);io.unobserve(en.target);} });
-    },{threshold:.12});
-    els.forEach(function(el){ if(!el.classList.contains("in")) io.observe(el); });
-  }
-  window.addEventListener("scroll", showInView, {passive:true});
-  // safety: if transitions are throttled/frozen (e.g. background tab), force visible without relying on the transition clock
-  setTimeout(function(){els.forEach(function(el){el.classList.remove("reveal");});}, 1500);
-}
