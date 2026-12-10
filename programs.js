@@ -37,7 +37,7 @@ window.PROGRAMS = [
     "description": "드라이브의 파일 목록을 저장해, 드라이브를 분리한 뒤에도 파일명·경로·확장자로 검색하는 데스크톱 앱입니다. Windows 단일 실행 파일을 제공합니다. 큰 실제 카탈로그로 검색·내보내기·최적화를 확인했으며, 실물 외장 디스크와 Mac 드라이브 스캔은 추가 검증이 필요합니다.",
     "icon": "assets/icons/logmapping.png",
     "shots": [
-      "assets/shots/logmapping-1.png"
+      "assets/shots/logmapping-1.png?v=20261211"
     ],
     "version": "Beta-Ver.0.2.9",
     "status": "테스트 중",
