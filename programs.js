@@ -68,32 +68,33 @@ window.PROGRAMS = [
     "id": "rawbaker",
     "name": "RawBaker",
     "tagline": "사진 일괄 변환·비파괴 보정·레이어 디자인",
-    "description": "일괄 사진 변환·보정·레이어 디자인을 지원하는 테스트 버전입니다. 이 빌드의 앱 내 업데이트 확인은 동작하지 않아 새 버전은 직접 내려받습니다. macOS 실행은 아직 검증 전입니다.",
+    "description": "첫 화면에서 사진을 한꺼번에 보정·변환하고, 필요한 사진만 자세히 손보는 오픈 베타입니다. 0.28.0부터 앱 안에서 새 버전을 확인합니다(0.27.0 이하는 직접 내려받기). macOS 실행은 아직 검증 전입니다.",
     "icon": "assets/icons/rawbaker.png",
     "shots": [],
-    "version": "Beta-Ver.0.27.0",
-    "status": "테스트 중",
+    "version": "Beta-Ver.0.28.0",
+    "status": "오픈 베타",
     "platforms": [
       {
         "os": "Windows 10/11 x64",
-        "note": "테스트 중"
+        "note": "오픈 베타"
       }
     ],
     "tech": "Python · PyQt5",
     "requirements": "Windows 10/11 x64 · 배포 ZIP 사용 시 Python 설치 불필요",
     "repo": "RawBaker",
-    "download": "https://github.com/unknown8563/RawBaker/releases/download/Beta-Ver.0.27.0/RawBaker-Editor-Beta-Ver.0.27.0-Windows-x64.zip",
+    "download": "https://github.com/unknown8563/RawBaker/releases/download/Beta-Ver.0.28.0/RawBaker-Editor-Beta-Ver.0.28.0-Windows-x64.zip",
     "downloadLabel": "Windows ZIP 다운로드 ↓",
-    "sourceDownload": "https://github.com/unknown8563/RawBaker/releases/download/Beta-Ver.0.27.0/RawBaker-Editor-Beta-Ver.0.27.0-source.zip",
+    "sourceDownload": "https://github.com/unknown8563/RawBaker/releases/download/Beta-Ver.0.28.0/RawBaker-Editor-Beta-Ver.0.28.0-source.zip",
     "guide": "https://github.com/unknown8563/RawBaker/blob/main/DEVICE-TEST.md",
     "intro": "사진 여러 장의 일괄 변환부터 개별 사진 보정과 레이어 디자인까지 한곳에서 작업하는 로컬 데스크톱 앱입니다.",
     "features": [
-      "비파괴 사진 보정과 여러 사진의 일괄 출력을 지원합니다.",
+      "사진·폴더를 끌어다 놓고 공통 보정(노출·대비·색온도·채도·선명도·톤 커브·RGB 채널 곡선)으로 한꺼번에 변환합니다.",
+      "일부 사진만 사진 보정 화면에서 자세히 손보고 일괄 변환에 그대로 반영합니다.",
       "여러 문서와 사진·텍스트·도형 레이어, 마스크·변형을 다룹니다.",
       "실행 취소·다시 실행과 프로젝트 저장·복구를 지원합니다.",
       "정보창에서 버전·플랫폼과 글꼴 라이선스를 확인합니다."
     ],
-    "validation": "Windows 회귀 검사 320개 및 실행 파일 한글·영문 각각 34개 검사를 통과한 Preview입니다. 앱 내 업데이트 확인은 이 빌드에서 동작하지 않고, ZIP 자동 설치·재시작과 macOS 앱은 아직 지원·검증 전이며, 일부 손상 프로젝트 오류는 영어 UI에서도 한국어로 표시될 수 있습니다.",
+    "validation": "Windows 회귀 검사 544개, 실행 파일 한글·영문 각각 34개 검사, 일괄 변환(JPEG·PNG·TIFF·WEBP, 손상 파일, 취소, 저장·다시 열기)을 통과했습니다. 이번 버전은 실제 카메라 RAW를 다시 확인하지 못했습니다(0.27에서 9기종 확인). ZIP 자동 설치·재시작과 macOS 앱은 아직 지원·검증 전입니다.",
     "distribution": "Windows ZIP · macOS 빌드용 소스 제공, 앱 미검증"
   },
   {
