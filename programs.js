@@ -101,12 +101,12 @@ window.PROGRAMS = [
     "id": "pickone",
     "name": "PickOne",
     "tagline": "HTML 갤러리로 사진 선택·원본 회수",
-    "description": "사진을 단일 HTML 갤러리로 보내고, 받은 선택 결과로 원본을 골라 복사하는 데스크톱 앱입니다. 별도 갤러리 서버나 구독료 없이 사용합니다. Windows 단일 실행 파일을 제공합니다. 첫 공개 베타이며 기기별 검증 결과는 공개 문서에 명시되어 있지 않습니다.",
+    "description": "사진을 단일 HTML 갤러리로 보내고, 받은 선택 결과로 원본을 골라 복사하는 데스크톱 앱입니다. 별도 갤러리 서버나 구독료 없이 사용합니다. 보내는 회사의 로고·이름만 고객 화면에 표시합니다. Windows 단일 실행 파일을 제공합니다.",
     "icon": "assets/icons/pickone.png",
     "shots": [
       "assets/shots/pickone-1.png"
     ],
-    "version": "Beta-Ver.0.1.0",
+    "version": "Beta-Ver.0.2.0",
     "status": "테스트 중",
     "platforms": [
       {
@@ -121,12 +121,14 @@ window.PROGRAMS = [
     "features": [
       "사진 폴더를 단일 HTML 갤러리로 만들고 목표 용량에 맞춰 화질을 조절합니다.",
       "브라우저에서 사진 선택·별점·메모와 보기 필터를 사용합니다.",
-      "결과 JSON 파일의 식별 정보를 기준으로 원본을 새 폴더에 복사합니다."
+      "결과 JSON 파일의 식별 정보를 기준으로 원본을 새 폴더에 복사합니다.",
+      "보내는 회사의 로고와 이름을 갤러리 왼쪽 위에 넣습니다. 고객 화면에는 보내는 회사만 표시됩니다.",
+      "정보창에서 새 버전을 확인하고, 내려받은 파일을 SHA-256으로 확인합니다."
     ],
-    "validation": "첫 공개 베타입니다. 공개 문서에 별도의 기기별 검증 결과가 명시되어 있지 않습니다. 영상은 지원하지 않으며 RAW는 임베디드 미리보기를 추출합니다.",
+    "validation": "개발 Windows PC에서 자동 검사 68개를 통과했고, 합성 사진으로 갤러리 만들기·회수와 브라우저 선택·결과 저장을 확인했습니다. 실제 대량 사진·휴대폰 실기·HEIC 실파일은 미검증입니다. 영상은 지원하지 않으며 RAW는 임베디드 미리보기를 추출합니다. Beta-Ver.0.1.0의 앱 내 업데이트 확인은 동작하지 않으니 직접 내려받으세요.",
     "distribution": "Windows 단일 EXE · macOS 준비 중",
     "guide": "https://github.com/unknown8563/PickOne/blob/main/docs/PickOne_사용법.md",
-    "download": "https://github.com/unknown8563/PickOne/releases/download/Beta-Ver.0.1.0/PickOne.exe",
+    "download": "https://github.com/unknown8563/PickOne/releases/download/Beta-Ver.0.2.0/PickOne-Beta-Ver.0.2.0-windows-x64-portable.exe",
     "downloadLabel": "Windows 테스트판 다운로드 ↓"
   },
   {
