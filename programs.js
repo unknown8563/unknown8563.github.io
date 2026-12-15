@@ -106,7 +106,7 @@ window.PROGRAMS = [
     "shots": [
       "assets/shots/pickone-1.png"
     ],
-    "version": "Beta-Ver.0.2.0",
+    "version": "Beta-Ver.0.2.1",
     "status": "테스트 중",
     "platforms": [
       {
@@ -128,7 +128,7 @@ window.PROGRAMS = [
     "validation": "개발 Windows PC에서 자동 검사 68개를 통과했고, 합성 사진으로 갤러리 만들기·회수와 브라우저 선택·결과 저장을 확인했습니다. 실제 대량 사진·휴대폰 실기·HEIC 실파일은 미검증입니다. 영상은 지원하지 않으며 RAW는 임베디드 미리보기를 추출합니다. Beta-Ver.0.1.0의 앱 내 업데이트 확인은 동작하지 않으니 직접 내려받으세요.",
     "distribution": "Windows 단일 EXE · macOS 준비 중",
     "guide": "https://github.com/unknown8563/PickOne/blob/main/docs/PickOne_사용법.md",
-    "download": "https://github.com/unknown8563/PickOne/releases/download/Beta-Ver.0.2.0/PickOne-Beta-Ver.0.2.0-windows-x64-portable.exe",
+    "download": "https://github.com/unknown8563/PickOne/releases/download/Beta-Ver.0.2.1/PickOne-Beta-Ver.0.2.1-windows-x64-portable.exe",
     "downloadLabel": "Windows 테스트판 다운로드 ↓"
   },
   {
